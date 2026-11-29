@@ -189,9 +189,10 @@ export const DOCS_PAGES: DocsPage[] = [
     slug: "troubleshooting",
     section: "Help",
     title: "Troubleshooting",
+    seoTitle: "Git diff missing files and provider errors | Guided Review",
     description:
-      "Fix missing Guided Review buttons, provider and API-key errors, failed plans, GitHub connection problems, and local CLI issues.",
-    lastModified: "2026-10-28",
+      "Find untracked files missing from git diff, inspect new files without staging, and fix Guided Review provider, GitHub connection, and local CLI errors.",
+    lastModified: "2026-11-29",
     blurb: "common failures and fixes for extension and CLI",
     load: () => import("@web/content/help/troubleshooting.mdx"),
   },

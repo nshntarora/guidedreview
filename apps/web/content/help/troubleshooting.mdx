@@ -6,6 +6,7 @@ export const toc = [
   { id: "private-repos-and-sso", label: "Private repos and SSO", level: 2 },
   { id: "session-and-resume", label: "Session and resume", level: 2 },
   { id: "cli", label: "CLI", level: 2 },
+  { id: "git-diff-doesnt-show-untracked-files", label: "Git diff and untracked files", level: 2 },
 ];
 
 # Troubleshooting
@@ -92,5 +93,30 @@ Successful GitHub submission clears the submitted extension drafts. In the CLI, 
 | Structure / Settings can’t find a key    | [Configure AI provider → CLI](/docs/configure-provider#cli); check env vars and `~/.config/guided-review/config.json` |
 
 Full local workflow: [CLI](/docs/cli).
+
+## Git diff doesn't show untracked files
+
+A new file can appear as `??` in `git status --short` while `git diff` prints nothing. Plain `git diff` compares tracked working-tree changes with the index (the staging area); it does not include untracked files. `git diff HEAD` includes staged and unstaged tracked changes, but still leaves out untracked files.
+
+Start at the repository root and identify what is missing:
+
+```bash
+git status --short
+git diff
+git diff --cached
+git ls-files --others --exclude-standard
+```
+
+`git diff --cached` shows content already staged for the next commit. The last command lists untracked paths while respecting Git's standard ignore rules. An empty diff alone does not establish that there is nothing left to review.
+
+To inspect one new file without staging it, compare it with an empty file. For the untracked test in the [local review example](/guides/review-local-changes-before-pr#try-a-branch-with-an-uncommitted-test), run this in Bash or Zsh on macOS or Linux:
+
+```bash
+git diff --no-index -- /dev/null test/options.test.mjs
+```
+
+Replace the path with your new file's path; quote it if it contains spaces. The patch shows the file's content as additions. This command changes neither the file nor the index. With `--no-index`, exit status `1` means differences were found, so a shell script using `set -e` needs to handle that expected result. See the [Git diff reference](https://git-scm.com/docs/git-diff) and [Git ls-files reference](https://git-scm.com/docs/git-ls-files) for comparison and ignore behavior.
+
+In Guided Review, select **Uncommitted** to read staged, unstaged, and untracked changes together. Untracked files are included by default unless you started with `--no-untracked` or `--staged`. **Unstaged** and **Branch vs base** do not include them; the branch scope contains committed work only. Ignored files are excluded from the untracked-file list. After adding a new file on disk, refresh the diff before looking for it in the walkthrough.
 
 > **Still stuck?** Open an issue on [GitHub](https://github.com/nshntarora/guidedreview) with the exact error text (redact keys and private URLs). Concept questions: [FAQ](/docs/faq).
