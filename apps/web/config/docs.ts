@@ -127,9 +127,10 @@ export const DOCS_PAGES: DocsPage[] = [
     slug: "how-it-works",
     section: "Product",
     title: "How a review plan works",
+    seoTitle: "Code walkthrough: example and review plan | Guided Review",
     description:
-      "See how Guided Review parses diffs, chunks large changes, validates review units, and falls back file by file when no AI provider is configured.",
-    lastModified: "2026-09-06",
+      "Learn what a code walkthrough is, trace a pagination example, and see how Guided Review builds review units from real diffs while you decide what to approve.",
+    lastModified: "2026-11-30",
     blurb: "units, chunking, no-AI fallback, and what the model may invent",
     load: () => import("@web/content/help/how-it-works.mdx"),
   },

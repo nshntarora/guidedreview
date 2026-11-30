@@ -1,4 +1,6 @@
 export const toc = [
+  { id: "what-is-a-code-walkthrough", label: "What is a code walkthrough?", level: 2 },
+  { id: "example-trace-a-pagination-limit", label: "Example: a pagination limit", level: 2 },
   { id: "diff-to-plan", label: "Diff → plan", level: 2 },
   { id: "review-units", label: "Review units", level: 2 },
   { id: "without-a-provider", label: "Without a provider", level: 2 },
@@ -7,13 +9,50 @@ export const toc = [
   { id: "what-the-model-must-not-invent", label: "What the model must not invent", level: 2 },
 ];
 
-# How a review plan works
+# Code walkthroughs and review plans
 
-A short tour of the pipeline behind Guided Review. The **Chrome extension** and the **CLI** share this engine in `@guided-review/core`; only the host differs (GitHub PR page vs local git + localhost UI).
+Guided Review turns a diff into an ordered reading path. This page explains how that relates to a code walkthrough, shows an example, then covers the engine shared by the **Chrome extension** and **CLI**.
 
 Hands-on paths: [Your first review](/docs/first-review) (extension) · [CLI](/docs/cli). Provider setup: [Configure AI provider](/docs/configure-provider).
 
 <TocCard toc={toc} />
+
+## What is a code walkthrough?
+
+A code walkthrough is a review in which an author leads other people through code, explains the intended behavior, and takes questions. The [ISTQB Foundation Level syllabus, section 3.2.4](https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf) describes walkthroughs as author-led reviews used for learning, finding problems, and building agreement.
+
+Code review is the broader activity of evaluating a change. A walkthrough is one way to do it; a reviewer can also inspect a pull request independently and leave written feedback. Neither reading format executes the tests or proves the change correct.
+
+| Format                    | Who guides the reading                                     | What you leave with                                |
+| ------------------------- | ---------------------------------------------------------- | -------------------------------------------------- |
+| Author-led walkthrough    | The author explains the code; participants question it     | Shared understanding, findings, and open questions |
+| Independent PR review     | The reviewer chooses a path through the change             | Feedback and a human review decision               |
+| Guided Review walkthrough | A generated plan suggests an order through real diff hunks | Your own checks, comments, or local notes          |
+
+Guided Review does not host a meeting or supply the author's knowledge. Its AI groups changes into review units and adds commentary; you still inspect the code and ask for missing context. Without a provider, the reading path is [one unit per file](#without-a-provider).
+
+For an author-led walkthrough of a change:
+
+1. Share the diff, its purpose, and one behavior to check before the discussion. Keep unrelated changes outside the scope.
+2. Start at the important contract or design decision, then follow its callers and tests. [Google's review navigation guidance](https://google.github.io/eng-practices/review/reviewer/navigate.html) similarly starts with the overall change and its most important part before choosing a reading sequence.
+3. Trace a concrete input together. Ask where it is validated, transformed, and used. Open unchanged source when the patch does not contain the answer.
+4. Record findings and unanswered questions in the PR or local notes. Run relevant checks separately, and revisit affected paths after a fix.
+
+## Example: trace a pagination limit
+
+Suppose a fictional PR adds `pageSize` to an API. Its description says an omitted value means 25 results, valid values are integers from 1 to 100, and invalid values are rejected. An illustrative reading plan could be:
+
+| Review unit                 | Example files                       | Question to answer                                                              |
+| --------------------------- | ----------------------------------- | ------------------------------------------------------------------------------- |
+| Define the request contract | `api/list-query.ts`                 | Are the default, range, and rejection behavior explicit?                        |
+| Validate before querying    | `api/list-handler.ts`, `db/list.ts` | Does every request reach validation before the database query?                  |
+| Check server boundaries     | `api/list-handler.test.ts`          | Do omitted, 1, 100, 0, 101, and fractional inputs exercise the stated contract? |
+| Send the selected size      | `web/list-client.ts`                | Does the client preserve the requested value and handle a rejection?            |
+| Check client behavior       | `web/list-client.test.ts`           | Does a failed request produce the expected error state?                         |
+
+Trace `pageSize=101`: the server should reject it before querying. A client control that caps the value at 100 does not establish that server behavior; a caller can send a request directly. Read the validation path and run its focused test. If the database helper is unchanged, inspect it in the repository rather than assuming the diff contains every dependency.
+
+These paths and units illustrate a possible plan, not fixed Guided Review output. The model may choose another grouping or miss a dependency. Use [diff search](/docs/keyboard-shortcuts#diff-search) to find changed references, then [leave a specific comment](/docs/leave-comments) when the code and contract disagree. The [general review checklist](/guides/code-review-checklist) covers checks beyond this one behavior.
 
 ## Diff → plan
 
