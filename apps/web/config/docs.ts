@@ -118,8 +118,8 @@ export const DOCS_PAGES: DocsPage[] = [
     title: "Reading the overlay",
     seoTitle: "How to read a unified diff and split view | Guided Review",
     description:
-      "Read a unified diff with a worked Git patch example, understand hunk headers and line numbers, and choose unified or split view in Guided Review.",
-    lastModified: "2026-11-24",
+      "Read unified and renamed-file diffs with worked Git patch examples, understand hunk headers, and choose unified or split view in Guided Review.",
+    lastModified: "2026-12-07",
     blurb: "layout of the review UI for extension and CLI",
     load: () => import("@web/content/help/reading-the-overlay.mdx"),
   },
