@@ -149,8 +149,8 @@ export const DOCS_PAGES: DocsPage[] = [
     title: "Leave line comments",
     seoTitle: "Code review comments: examples and drafting | Guided Review",
     description:
-      "Write code review comments with concrete examples and a copyable template, then draft, edit, and submit line comments in Guided Review.",
-    lastModified: "2026-11-17",
+      "Write code review comments with examples and a copyable template. Learn GitHub suggested changes, then draft and submit feedback in Guided Review.",
+    lastModified: "2026-12-09",
     blurb: "comment examples, a copyable template, and line drafts",
     load: () => import("@web/content/help/leave-comments.mdx"),
   },
