@@ -81,8 +81,8 @@ export const GUIDES: Article[] = [
     path: "/guides/review-ai-generated-pull-request",
     title: "How to review an AI-generated pull request",
     description:
-      "An agent renames timeout to timeoutMs. Is it a rename, a conversion, or a compatibility change? Follow the value before approving the PR.",
-    lastModified: "2026-11-16",
+      "Review AI-generated PRs by tracing intent, callers, and tests. Use Git word diffs to inspect a rename, then verify units and compatibility before approving.",
+    lastModified: "2026-12-11",
     load: () => import("@web/content/guides/review-ai-generated-pull-request.mdx"),
   },
   {

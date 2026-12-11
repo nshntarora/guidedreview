@@ -10,6 +10,11 @@ export const toc = [
     level: 2,
   },
   {
+    id: "use-git-diff-word-diff-to-inspect-a-small-edit",
+    label: "Inspect a Git word diff",
+    level: 2,
+  },
+  {
     id: "turn-the-request-into-observable-examples",
     label: "Define observable examples",
     level: 2,
@@ -115,6 +120,35 @@ Start with the type and parser. Does the old name still work? If both names are 
 Then read both callers. A variable called `timeoutMs` can still contain seconds. Renaming it doesn't multiply anything by 1,000.
 
 Check the failure paths and output too. Search the repository for consumers the PR didn't change. The agent's summary won't necessarily mention an unchanged caller that now has the wrong contract.
+
+## Use git diff --word-diff to inspect a small edit
+
+In a local checkout, `git diff --word-diff=plain` marks changes within a line. Use it when an agent rewrites a long expression and you want to isolate the changed name, value, or operator. These commands inspect **unstaged changes to a tracked file**; replace `src/client.ts` with your path:
+
+```bash
+git diff --word-diff=plain -- src/client.ts
+git diff --word-diff=color -- src/client.ts
+```
+
+Plain mode surrounds removals with `[-...-]` and additions with `{+...+}`. Color mode uses color instead of those markers. Add `--cached` to inspect the staged version. For a committed PR branch, choose the [branch comparison](/guides/review-local-changes-before-pr#establish-the-base-and-the-snapshot) first; an empty unstaged diff says nothing about the branch's committed changes.
+
+Git normally separates words at whitespace. In the timeout example, suppose the old line is `const timeout = 5;` and the new line is `const timeoutMs = 5000;`. To isolate the added characters inside each word, set the word pattern to `.`:
+
+```bash
+git diff --word-diff=plain --word-diff-regex='.' -- src/client.ts
+```
+
+The changed line appears as:
+
+```text
+const timeout{+Ms+} = 5{+000+};
+```
+
+You can now see both the suffix and the numeric change. That still leaves the review question: was this default supposed to convert from seconds to milliseconds? Follow the value into the caller and check the contract before accepting the edit.
+
+The [Git word-diff documentation](https://git-scm.com/docs/git-diff#Documentation/git-diff.txt---word-diffmode) describes the modes and word patterns. A custom pattern can hide differences outside its matches, and literal marker characters can make plain output ambiguous. Read the ordinary line diff alongside it, especially for whitespace-sensitive code. Word highlighting does not establish that a rename preserves behavior.
+
+Run the word-diff commands in your terminal. In Guided Review, choose [unified or split view](/docs/reading-the-overlay#unified-vs-split-view) to continue reading the real patch across related hunks.
 
 ## Turn the request into observable examples
 
