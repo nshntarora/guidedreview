@@ -50,8 +50,8 @@ export const GUIDES: Article[] = [
     path: "/guides/review-large-ai-generated-prs",
     title: "How to review a large AI-generated PR",
     description:
-      "Trace a large AI-generated PR across contracts, callers, and tests. Use review units to organize the reading, then verify what the summary leaves out.",
-    lastModified: "2026-10-27",
+      "Review a large AI-generated PR across contracts, callers, and tests. Use git diff to ignore whitespace for one pass, then verify the full patch.",
+    lastModified: "2026-11-28",
     load: () => import("@web/content/guides/review-large-ai-generated-prs.mdx"),
   },
   {
@@ -59,9 +59,10 @@ export const GUIDES: Article[] = [
     coverImage: "/assets/guides/guided-review-for-teams/cover.webp",
     path: "/guides/guided-review-for-teams",
     title: "Using Guided Review in a team review workflow",
+    seoTitle: "Team code review: draft PR to approval | Guided Review",
     description:
-      "Use Guided Review for a local author pass and a GitHub reviewer pass. Keep provider policy, review evidence, and approval decisions explicit.",
-    lastModified: "2026-11-21",
+      "Move from a GitHub draft pull request to ready for review, then an independent reviewer pass. Keep test evidence and human approval decisions explicit.",
+    lastModified: "2026-11-26",
     load: () => import("@web/content/guides/guided-review-for-teams.mdx"),
   },
   {
@@ -81,8 +82,8 @@ export const GUIDES: Article[] = [
     path: "/guides/review-ai-generated-pull-request",
     title: "How to review an AI-generated pull request",
     description:
-      "An agent renames timeout to timeoutMs. Is it a rename, a conversion, or a compatibility change? Follow the value before approving the PR.",
-    lastModified: "2026-11-16",
+      "Review AI-generated PRs by tracing intent, callers, and tests. Use Git word diffs to inspect a rename, then verify units and compatibility before approving.",
+    lastModified: "2026-12-11",
     load: () => import("@web/content/guides/review-ai-generated-pull-request.mdx"),
   },
   {
@@ -92,8 +93,8 @@ export const GUIDES: Article[] = [
     title: "Review local git changes before opening a PR",
     seoTitle: "Review local Git changes before a PR | Guided Review",
     description:
-      "A branch diff can miss the test still in your working tree. Pick the right local scope, read the change, and check what you are about to publish.",
-    lastModified: "2026-11-10",
+      "Compare Git diffs between branches with two dots or three, inspect staged and uncommitted changes, and review the right scope before opening a PR.",
+    lastModified: "2026-11-23",
     load: () => import("@web/content/guides/review-local-changes-before-pr.mdx"),
   },
   {

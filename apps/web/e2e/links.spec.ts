@@ -9,6 +9,9 @@ test.describe("internal links and assets", () => {
     request,
     baseURL,
   }) => {
+    // This single audit visits every public route plus cross-page hash targets.
+    // Keep its budget separate from the 30-second interactive journey timeout.
+    test.setTimeout(120_000);
     expect(baseURL).toBeTruthy();
     const base = baseURL!;
 

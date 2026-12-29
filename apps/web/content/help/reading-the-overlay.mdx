@@ -6,6 +6,7 @@ export const toc = [
   { id: "context-panel", label: "Context panel", level: 2 },
   { id: "diff-pane", label: "Diff pane", level: 2 },
   { id: "how-to-read-a-unified-diff", label: "Read a unified diff", level: 2 },
+  { id: "read-a-renamed-file-diff", label: "Read a renamed file diff", level: 2 },
   { id: "unified-vs-split-view", label: "Unified vs split view", level: 2 },
   { id: "header-actions", label: "Header actions", level: 2 },
 ];
@@ -111,6 +112,31 @@ In the overlay's unified view, the two number columns track old and new line num
 The function still returns milliseconds, but the value changes by a factor of 1,000. Check the caller and expected timeout before accepting that as a documentation edit. A diff describes what changed; it does not establish that the new behavior is correct.
 
 For format details, see the [GNU unified diff reference](https://www.gnu.org/software/diffutils/manual/html_node/Detailed-Unified.html) and [Git's patch format documentation](https://git-scm.com/docs/diff-format#_generating_patch_text_with_p).
+
+## Read a renamed file diff
+
+A renamed file can have no added or removed code lines. For example, moving an unchanged `src/timeout.ts` to `src/timeout-ms.ts` produces this Git patch header:
+
+```diff
+diff --git a/src/timeout.ts b/src/timeout-ms.ts
+similarity index 100%
+rename from src/timeout.ts
+rename to src/timeout-ms.ts
+```
+
+`rename from` and `rename to` identify the old and new paths. `similarity index 100%` means the file contents are identical; there is no `@@` hunk because no lines changed. A rename with edits also has hunks: read those edits separately from the path change. Git documents these headers in its [patch format reference](https://git-scm.com/docs/diff-format#_generating_patch_text_with_p).
+
+To inspect a renamed file in the latest ordinary commit of a local repository with a parent commit, run this from the repository root, replacing both paths with yours:
+
+```bash
+git diff --find-renames HEAD^ HEAD -- src/timeout.ts src/timeout-ms.ts
+```
+
+Include both paths so the comparison can see the old file and its replacement. `--find-renames` (short form `-M`) asks Git to detect renames by similarity, with a default threshold of 50%. `--find-renames=100%` limits detection to identical contents. A heavily edited move may appear as a deletion and an addition; that output alone does not prove the files are unrelated. See [Git's rename detection options](https://git-scm.com/docs/git-diff#Documentation/git-diff.txt---find-renamesltngt).
+
+In Guided Review, **Files** labels a detected rename with `R`, and diff search matches either path. The CLI requests rename detection when collecting the diff. The command above is a separate terminal inspection; it does not filter the CLI walkthrough to those paths.
+
+Before accepting a rename-only change, check imports, build configuration, and any callers that load the old path. Identical file contents do not establish that the new location works. Open the repository for those unchanged references; the overlay only has the supplied diff.
 
 ## Unified vs split view
 
