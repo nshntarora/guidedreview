@@ -4,6 +4,7 @@ export const toc = [
   { id: "write-a-draft", label: "Write a draft", level: 2 },
   { id: "code-review-comment-examples", label: "Comment examples", level: 2 },
   { id: "copy-a-code-review-comment-template", label: "Comment template", level: 2 },
+  { id: "suggest-code-changes-on-github", label: "GitHub suggested changes", level: 2 },
   { id: "edit-or-remove-drafts", label: "Edit or remove drafts", level: 2 },
   { id: "what-gets-posted", label: "What gets posted", level: 2 },
 ];
@@ -120,6 +121,35 @@ Please [specific change or decision]. Verify with [reproduction or check].
 Before sending, check that the line range still matches the current revision, the observation is supported by code or a reproduction, and the request has not already been answered elsewhere. Remove duplicate or resolved drafts. Keep feedback about the code and its consequences, rather than the person who wrote it.
 
 In the extension, the label “blocking” does not select **Request Changes**. You choose the overall outcome separately in [Submit Review](/docs/submit-review). In the CLI, the same draft is a local note you can include in [Generate Prompt](/docs/generate-prompt); it is not posted to GitHub.
+
+## Suggest code changes on GitHub
+
+A GitHub suggested change proposes replacement code for selected lines. Use it when you can give a small, specific edit. When the intended behavior is still unclear, leave a question first.
+
+To create one in GitHub's own interface:
+
+1. Open the PR's **Files changed** tab and use the blue comment icon beside the line. For several lines, drag the icon from the first line to the last.
+2. In the comment toolbar, choose **Insert a suggestion**. Edit the copied code inside the suggestion block; include the complete replacement for the selected range.
+3. Explain the reason above the block, then choose **Start a review** or **Add review comment**. Submit the review when ready to share it.
+
+GitHub's [review instructions](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/reviewing-proposed-changes-in-a-pull-request#starting-a-review) cover selection and submission. Comments in a pending GitHub review remain visible only to you until you submit.
+
+For a fictional retry implementation, suppose the contract defines `retries` as additional attempts and the selected line is `const totalAttempts = retries;`. A comment could contain this Markdown:
+
+````markdown
+The limit counts retries after the initial request. Include that first
+attempt so retries = 0 still allows one request.
+
+```suggestion
+const totalAttempts = retries + 1;
+```
+````
+
+Check the loop and its zero-retries test too. This one-line replacement alone does not establish that the implementation makes the right number of requests.
+
+With write access to the repository, a recipient can choose **Commit suggestion**, or **Add suggestion to batch** followed by **Commit suggestions**. These actions create a commit on the PR branch. GitHub documents the permissions, fork conditions, and steps in [applying suggested changes](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/incorporating-feedback-in-your-pull-request#applying-suggested-changes). Review the resulting diff and run the relevant checks before approving.
+
+Use GitHub's interface for this workflow. Guided Review lets you draft line feedback and choose a [review outcome](/docs/submit-review); it does not apply edits to the branch. Selecting **Request Changes** records your review decision and does not commit a suggested replacement.
 
 ## Edit or remove drafts
 
