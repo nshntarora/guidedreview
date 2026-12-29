@@ -140,6 +140,7 @@ export const validSession: Check = shape({
         side: one("LEFT", "RIGHT"),
         startLine: num,
         endLine: num,
+        scope: optional(one("file")),
         lineIds: array(str),
         selectedCode: optional(str),
         body: str,

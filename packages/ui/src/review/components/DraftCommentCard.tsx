@@ -62,7 +62,10 @@ export function DraftCommentCard({ comment, onRemove, onUpdate }: DraftCommentCa
     >
       <div className="mb-1.5 flex items-center justify-between gap-2">
         <span className="font-mono text-xs text-muted">
-          Draft · {formatLineRangeLabel(comment.filePath, comment.startLine, comment.endLine)}
+          Draft ·{" "}
+          {comment.scope === "file"
+            ? comment.filePath
+            : formatLineRangeLabel(comment.filePath, comment.startLine, comment.endLine)}
         </span>
         <div className="flex items-center gap-1">
           {!editing && (

@@ -224,6 +224,7 @@ function ReviewLayout({
     if (draftComments.length === 0) return;
     const prompt = formatAgentPrompt(
       draftComments.map((draft) => ({
+        scope: draft.scope,
         filePath: draft.filePath,
         startLine: draft.startLine,
         endLine: draft.endLine,

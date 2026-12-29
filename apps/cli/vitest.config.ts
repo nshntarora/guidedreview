@@ -17,6 +17,7 @@ export default defineConfig({
         ...shared,
         test: {
           name: "unit",
+          css: { include: [/theme\.css/] },
           environment: "node",
           globals: true,
           include: ["src/**/*.test.ts"],

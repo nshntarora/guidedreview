@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { DiffHunk } from "@guided-review/ui/review/types";
 import { afterPaint } from "@guided-review/ui/review/afterPaint";
-import { highlightHunkLines } from "./hunkShared";
+import { highlightHunkLines } from "@guided-review/ui/review/highlight";
 
 type Highlight = (string | null)[];
 // Weak keys release results with their diff. The byte budget also bounds reuse

@@ -7,8 +7,11 @@ function lineRangeLabel(note: ReviewNote): string {
 
 function formatNoteSection(note: ReviewNote): string {
   const body = note.body.trim();
-  const code = note.selectedCode?.trim() ?? "";
-  const lines = [`### \`${note.filePath}\` (${lineRangeLabel(note)})`, ""];
+  const code = note.scope === "file" ? "" : (note.selectedCode?.trim() ?? "");
+  const lines = [
+    `### \`${note.filePath}\` (${note.scope === "file" ? "whole file" : lineRangeLabel(note)})`,
+    "",
+  ];
 
   if (code) {
     lines.push("Selected code:", "", "```", code, "```", "");

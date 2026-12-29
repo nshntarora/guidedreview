@@ -16,7 +16,7 @@ describe("parseDiff", () => {
       " export { a, b };",
     ].join("\n");
 
-    const diff = parseDiff(raw);
+    const diff = parseDiff(raw + "\n");
 
     expect(diff.files).toHaveLength(1);
     const file = diff.files[0];

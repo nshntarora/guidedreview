@@ -10,6 +10,10 @@ describe("parseArgs", () => {
     expect(args.port).toBe(7182);
   });
 
+  it.each(["-t", "--terminal"])("opens terminal review with %s", (flag) => {
+    expect(parseArgs([flag])).toMatchObject({ terminal: true, open: false });
+  });
+
   it("parses flags", () => {
     const args = parseArgs([
       "/tmp/repo",
