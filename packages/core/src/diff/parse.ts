@@ -124,6 +124,8 @@ function findClosingQuote(value: string): number {
  */
 export function parseDiff(raw: string): ParsedDiff {
   const lines = raw.split("\n");
+  // A terminating newline is not an extra context line in the last hunk.
+  if (lines.at(-1) === "") lines.pop();
   const files: DiffFile[] = [];
 
   let i = 0;

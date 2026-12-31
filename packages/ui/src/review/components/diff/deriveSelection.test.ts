@@ -39,20 +39,29 @@ describe("deriveSelection", () => {
       body: "Check this range",
     };
     const second = { ...draft, id: "second" };
+    const fileDraft: DraftComment = { ...draft, id: "file", scope: "file", lineIds: [] };
     const result = deriveSelection(
-      [],
+      [{ id: "a-1", filePath: "src/a.ts" } as SelectableLine],
       null,
       true,
       [
         draft,
         second,
+        fileDraft,
+        { ...draft, id: "unresolved", unresolved: true },
+        { ...fileDraft, id: "unresolved-file", unresolved: true },
         { ...draft, id: "other-file", filePath: "src/b.ts" },
         { ...draft, id: "empty", lineIds: [] },
       ],
       new Set(["src/a.ts"]),
     );
 
-    expect(result.draftsByEndLineId).toEqual(new Map([["a-2", [draft, second]]]));
+    expect(result.draftsByEndLineId).toEqual(
+      new Map([
+        ["a-2", [draft, second]],
+        ["a-1", [fileDraft]],
+      ]),
+    );
     expect(result.composerPlacementId).toBeNull();
     expect(result.composerRange).toBeNull();
   });

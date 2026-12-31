@@ -23,7 +23,7 @@
     "@guided-review/ui": "workspace:*",
     "@mdx-js/loader": "^3.1.1",
     "@mdx-js/react": "^3.1.1",
-    "@next/mdx": "^16.4.2",
+    "@next/mdx": "^16.4.5",
     "next": "^16.4.5",
     "posthog-js": "^1.444.0",
     "react": "^19.3.1",
@@ -33,14 +33,14 @@
   },
   "devDependencies": {
     "@next/env": "^16.4.2",
-    "@playwright/test": "^1.64.1",
-    "@tailwindcss/postcss": "^4.3.3",
+    "@playwright/test": "^1.65.1",
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/mdx": "^2.0.13",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.2.7",
-    "serve": "^14.2.6",
-    "tailwindcss": "^4.3.3",
+    "serve": "^14.2.8",
+    "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "wrangler": "^4.152.0"
   }

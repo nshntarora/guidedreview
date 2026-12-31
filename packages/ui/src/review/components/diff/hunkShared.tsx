@@ -4,7 +4,6 @@
  */
 
 import { cn, confirm } from "@guided-review/ui";
-import { highlightToLines } from "@guided-review/ui/review/highlight";
 import type { DiffHunk } from "@guided-review/ui/review/types";
 import type { DraftComment } from "@guided-review/ui/review/commentTypes";
 import { useReviewStore } from "@guided-review/ui/review/store";
@@ -58,43 +57,6 @@ export function lineNumberClasses(isHighlighted: boolean): string {
     "w-10 shrink-0 select-none pr-3 text-right",
     isHighlighted ? "bg-primary font-medium text-primary-foreground" : "text-faint",
   );
-}
-
-/**
- * Highlight a hunk's lines against GitHub's syntax palette.
- *
- * Reconstructs old (context + del) and new (context + add) text, highlights each
- * as a whole so multi-line constructs tokenize correctly, then maps fragments
- * back onto hunk lines.
- */
-export function highlightHunkLines(
-  hunk: DiffHunk,
-  language: string | undefined,
-): (string | null)[] {
-  if (!language) return hunk.lines.map(() => null);
-
-  const oldText = hunk.lines
-    .filter((l) => l.type !== "add")
-    .map((l) => l.content)
-    .join("\n");
-  const newText = hunk.lines
-    .filter((l) => l.type !== "del")
-    .map((l) => l.content)
-    .join("\n");
-
-  const oldHighlighted = highlightToLines(oldText, language);
-  const newHighlighted = highlightToLines(newText, language);
-
-  let oldCursor = 0;
-  let newCursor = 0;
-  return hunk.lines.map((line) => {
-    if (line.type === "del") return oldHighlighted[oldCursor++] ?? null;
-    if (line.type === "add") return newHighlighted[newCursor++] ?? null;
-    const fragment = newHighlighted[newCursor] ?? oldHighlighted[oldCursor] ?? null;
-    oldCursor++;
-    newCursor++;
-    return fragment;
-  });
 }
 
 export function CodeContent({

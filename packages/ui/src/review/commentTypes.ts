@@ -48,6 +48,7 @@ export interface LineSelection {
 
 /** A locally saved draft comment (not yet posted to GitHub). */
 export interface DraftComment {
+  scope?: "file";
   id: string;
   filePath: string;
   side: DiffSide;
