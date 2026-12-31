@@ -52,8 +52,12 @@ export function deriveSelection(
 
   const draftsByEndLineId = new Map<string, DraftComment[]>();
   for (const draft of draftComments) {
-    if (!filePaths.has(draft.filePath)) continue;
-    const endId = draft.lineIds[draft.lineIds.length - 1];
+    if (draft.unresolved || !filePaths.has(draft.filePath)) continue;
+    const endId =
+      draft.scope === "file"
+        ? (selectableLines.find((line) => line.filePath === draft.filePath)?.id ??
+          draft.lineIds.at(-1))
+        : draft.lineIds.at(-1);
     if (!endId) continue;
     const list = draftsByEndLineId.get(endId) ?? [];
     list.push(draft);

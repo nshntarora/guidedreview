@@ -46,7 +46,8 @@ function longAddedFileDiff(filePath: string, addCount: number): string {
 }
 
 const LONG_FILE_PATH = "src/long.ts";
-const LONG_FILE_DIFF = longAddedFileDiff(LONG_FILE_PATH, 1000);
+const LONG_FILE_LINE_COUNT = 1000;
+const LONG_FILE_DIFF = longAddedFileDiff(LONG_FILE_PATH, LONG_FILE_LINE_COUNT);
 
 const CANNED_PLAN: ReviewPlan = {
   units: [
@@ -773,6 +774,6 @@ test.describe("Guided review overlay", () => {
     await expect(page.getByTestId("diff-line-focus")).toContainText("line_750 = 750");
     expect(await page.getByTestId("diff-rendered-row").count()).toBeLessThan(500);
     await page.getByTestId("diff-show-all-lines").click();
-    await expect(page.getByTestId("diff-rendered-row")).toHaveCount(1001);
+    await expect(page.getByTestId("diff-rendered-row")).toHaveCount(LONG_FILE_LINE_COUNT);
   });
 });

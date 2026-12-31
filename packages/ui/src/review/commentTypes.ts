@@ -48,6 +48,7 @@ export interface LineSelection {
 
 /** A locally saved draft comment (not yet posted to GitHub). */
 export interface DraftComment {
+  scope?: "file";
   id: string;
   filePath: string;
   side: DiffSide;
@@ -58,6 +59,8 @@ export interface DraftComment {
   lineIds: string[];
   /** Selected source lines joined with newlines (captured at save time). */
   selectedCode: string;
+  /** Source no longer matches the refreshed diff; never place or submit this anchor. */
+  unresolved?: boolean;
   body: string;
   /** Review unit id active when the comment was saved, if any. */
   unitId?: string;

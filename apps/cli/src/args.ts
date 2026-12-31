@@ -6,6 +6,7 @@ export interface CliArgs {
   base?: string;
   port: number;
   open: boolean;
+  terminal: boolean;
   staged: boolean;
   includeUntracked: boolean;
   provider?: string;
@@ -27,6 +28,7 @@ export function parseArgs(argv: string[]): CliArgs {
     cwd: process.cwd(),
     port: DEFAULT_PORT,
     open: true,
+    terminal: false,
     staged: false,
     includeUntracked: true,
     help: false,
@@ -37,6 +39,11 @@ export function parseArgs(argv: string[]): CliArgs {
     const token = argv[i];
     if (token === "--help" || token === "-h") {
       args.help = true;
+      continue;
+    }
+    if (token === "--terminal" || token === "-t") {
+      args.terminal = true;
+      args.open = false;
       continue;
     }
     if (token === "--no-open") {
@@ -97,9 +104,10 @@ export function parseArgs(argv: string[]): CliArgs {
 
 export const HELP = `Usage: guidedreview [dir] [options]
 
-Review a local branch, commit, or working tree. Opens a browser UI.
+Review a local branch, commit, or working tree. Defaults to the browser UI.
 
   --base <ref>       Base branch (default: origin/HEAD, then main, then master)
+  -t, --terminal     Review in the terminal without starting a server
   --port <n>         Listen port (default: ${DEFAULT_PORT})
   --no-open          Print the URL without opening a browser
   --staged           Start on staged (index vs HEAD) changes

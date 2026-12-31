@@ -193,6 +193,7 @@ export type AnnotateReviewStreamEvent =
 
 /** One locally saved line note. Hosts map their draft-comment shape onto this. */
 export interface ReviewNote {
+  scope?: "file";
   filePath: string;
   /** Inclusive display line numbers (file coordinates). */
   startLine: number;

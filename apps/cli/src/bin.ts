@@ -2,6 +2,7 @@
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { runTerminal } from "./tui/run";
 import { HELP, parseArgs } from "./args";
 import { resolveSettings } from "./config";
 import { GitError } from "./git/run";
@@ -24,6 +25,10 @@ async function main(): Promise<void> {
     return;
   }
 
+  if (args.terminal && (!process.stdin.isTTY || !process.stdout.isTTY)) {
+    throw new Error("--terminal requires an interactive terminal. Use ssh -t for remote commands.");
+  }
+
   const local = await buildLocalReview({
     cwd: path.resolve(args.cwd),
     base: args.base,
@@ -40,7 +45,10 @@ async function main(): Promise<void> {
     provider: args.provider,
     model: args.model,
     agent: args.agent,
+    ...(args.terminal ? { persist: false, isTTY: false, log: () => {} } : {}),
   });
+
+  if (args.terminal) return runTerminal(local, resolved);
 
   const display = createCliDisplay(process.stderr);
   const logger = createLogger();

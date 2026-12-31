@@ -1,6 +1,7 @@
 export const toc = [
   { id: "run-it", label: "Run it", level: 2 },
   { id: "what-it-compares", label: "What it compares", level: 2 },
+  { id: "show-changes-in-a-commit", label: "Show changes in a commit", level: 2 },
   { id: "walk-the-plan", label: "Follow the Walkthrough", level: 2 },
   { id: "api-keys", label: "API keys", level: 2 },
   { id: "config-file", label: "Config file", level: 2 },
@@ -47,6 +48,49 @@ Default selected scope: the first non-empty of branch, uncommitted, unstaged, th
 Base resolution, in order: `--base` → `origin/HEAD` → `main` → `master`.
 
 If every scope is empty: `Nothing to review against <base>.` and exit 0. Not a git repo: an error that says what failed.
+
+## Show changes in a commit
+
+Use `git show HEAD` to inspect the latest commit's message and patch. To inspect another commit, find its hash with `git log --oneline -10`, then replace `HEAD` below with that hash. These commands read committed history without checking out the commit or changing your working files.
+
+```bash
+# Message and changed lines in the latest commit
+git show HEAD
+
+# Changed file paths, without the message or patch
+git show --format= --name-only HEAD
+
+# Per-file change counts
+git show --stat HEAD
+
+# Patch for one file in that commit
+git show HEAD -- src/retry.ts
+```
+
+The `--` separates the revision from the file path. For help reading the patch's `+`, `-`, and hunk headers, see [How to read a unified diff](/docs/reading-the-overlay#how-to-read-a-unified-diff).
+
+### Check the implementation and its test
+
+Suppose a fictional commit changes a retry loop and adds a zero-retries test. Its file list is:
+
+```text
+src/retry.test.ts
+src/retry.ts
+```
+
+Read the implementation patch, then run `git show HEAD -- src/retry.test.ts` to inspect the test patch. Does zero retries still allow the initial attempt? A file appearing in the list only establishes that it changed, not that it tests this contract. Run the relevant test against the code you intend to ship; inspecting an older commit does not put its files into your working tree.
+
+### Commits, working files, and merges
+
+`git show HEAD` reads a committed change. Plain `git diff` reads unstaged changes; `git diff --staged` reads staged changes. Neither is a substitute for inspecting that commit. For branch and working-tree scopes, use the [local review guide](/guides/review-local-changes-before-pr).
+
+Merge commits need an explicit comparison: Git's default combined diff can omit files that were not modified from every parent. For a merge at `HEAD`, inspect the result against its first parent with `git diff HEAD^1 HEAD`, or its second parent with `git diff HEAD^2 HEAD`. A root commit has no parent; use `git show` for its patch. See the [Git show manual](https://git-scm.com/docs/git-show) and [Git diff manual](https://git-scm.com/docs/git-diff) for the command semantics.
+
+### Open the commit in Guided Review
+
+Run `npx @guided-review/cli` in the repository. Press `d` and select the commit by subject and short hash from the scope dropdown. It lists recent commits on the current branch since the merge base; it is not an arbitrary history browser, and there is no `--commit` flag.
+
+For a selected commit with a parent, the CLI displays its patch against the first parent, including for merges. Start in **Files**, then optionally generate **Review units** to organize the reading. Leave a note on the retry condition and use [Generate Prompt](#notes) to carry the question to your coding agent. AI structuring is optional; you still verify the behavior and tests.
 
 <span id="walk-the-plan" />
 
@@ -115,11 +159,15 @@ The CLI saves the diff, AI structure (when requested), navigation, scroll positi
 
 Restarting the CLI against the same repository, base, branch, and scope restores the saved review, even on a different local port or in a new tab. Notes written before requesting AI structure are saved too. Staged-only and untracked-file options have separate session identities. A matching legacy tab session migrates when no disk session exists.
 
-When files change, the saved review keeps its original diff and notes and shows a stale banner. Notes are not automatically moved onto changed lines. Reloading resumes the saved snapshot; it does not discard feedback. Switching scope saves the current review and restores that scope’s saved review, or opens its Files view if none exists.
+When files change, the saved review keeps its original diff and notes and shows a stale banner. Reloading resumes that saved snapshot. **Refresh** fetches the current real diff and clears the old AI structure while keeping feedback. A line note stays attached only when its path, side, range, and captured source still match. Other notes, including unfinished comments on changed or removed lines, appear in **Unresolved notes** with their original source. Recreate them on the current code, then remove the originals. Preserving feedback does not guarantee automatic reanchoring. Generate Prompt includes unresolved notes and labels them as coming from an earlier diff.
+
+**Rebuild Structure** replaces the AI plan for the displayed diff using your configured provider; saved notes and unfinished comments stay. Refresh stale code first. **Start Over** asks for confirmation, deletes this scope’s saved review and all its feedback, and opens a clean Files view of the current diff. Other scopes keep their saved reviews.
+
+Switching scope saves the current review and restores that scope’s saved review, or opens its Files view if none exists.
 
 Saves happen while you work. A save error appears in the UI; notes remain in the tab, and scope switching waits for a successful save. Closing the tab before a failed save succeeds can lose those unsaved changes. Unload flushing is best effort.
 
-Storage keeps up to 20 sessions for 30 days; pruning runs on successful saves and is best effort. To explicitly remove saved review data, stop the CLI, remove `<git-dir>/guided-review/sessions/`, and clear `sessionStorage` for any open local review tabs. To review changed code from scratch, first copy notes with [Generate Prompt](/docs/generate-prompt), then clear saved review data and restart. Provider settings live separately in the [config file](#config-file), and the diff view preference lives in browser `localStorage`.
+Storage keeps up to 20 sessions for 30 days; pruning runs on successful saves and is best effort. Use **Start Over** to remove the current scope’s saved review. To remove all saved review data, stop the CLI, remove `<git-dir>/guided-review/sessions/`, and clear `sessionStorage` for any open local review tabs. Provider settings live separately in the [config file](#config-file), and the diff view preference lives in browser `localStorage`.
 
 ## Flags
 

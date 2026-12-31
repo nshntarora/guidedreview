@@ -1,3 +1,5 @@
+import type { DiffHunk } from "./types";
+
 /**
  * Syntax highlighting for diff code lines.
  *
@@ -170,4 +172,41 @@ export function highlightToLines(code: string, language: string): string[] {
   }
 
   return lines;
+}
+
+/**
+ * Highlight a hunk's lines against GitHub's syntax palette.
+ *
+ * Reconstructs old (context + del) and new (context + add) text, highlights each
+ * as a whole so multi-line constructs tokenize correctly, then maps fragments
+ * back onto hunk lines.
+ */
+export function highlightHunkLines(
+  hunk: DiffHunk,
+  language: string | undefined,
+): (string | null)[] {
+  if (!language) return hunk.lines.map(() => null);
+
+  const oldText = hunk.lines
+    .filter((l) => l.type !== "add")
+    .map((l) => l.content)
+    .join("\n");
+  const newText = hunk.lines
+    .filter((l) => l.type !== "del")
+    .map((l) => l.content)
+    .join("\n");
+
+  const oldHighlighted = highlightToLines(oldText, language);
+  const newHighlighted = highlightToLines(newText, language);
+
+  let oldCursor = 0;
+  let newCursor = 0;
+  return hunk.lines.map((line) => {
+    if (line.type === "del") return oldHighlighted[oldCursor++] ?? null;
+    if (line.type === "add") return newHighlighted[newCursor++] ?? null;
+    const fragment = newHighlighted[newCursor] ?? oldHighlighted[oldCursor] ?? null;
+    oldCursor++;
+    newCursor++;
+    return fragment;
+  });
 }

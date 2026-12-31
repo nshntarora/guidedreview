@@ -2,7 +2,7 @@
 
 # Guided Review CLI
 
-Review your own code before you open the pull request. Guided Review walks a local branch, commit, or working tree in the browser as ordered **review units**.
+Review your own code before you open the pull request. Guided Review walks a local branch, commit, or working tree in the browser or terminal as ordered **review units**.
 
 1. Run `npx @guided-review/cli` in a repo.
 2. Pick what to compare: branch vs base, uncommitted work, or a single commit.
@@ -47,6 +47,37 @@ npx @guided-review/cli --base main --no-open
 npx @guided-review/cli --staged --agent claude-code
 ```
 
+## Terminal review
+
+Run `npx @guided-review/cli --terminal` (or `-t`) in a checkout, including over SSH. Use
+`ssh -t` if passing the command directly to SSH. No HTTP listener, browser,
+or port forwarding is needed. The browser remains the default.
+
+Press Tab to focus the file tree. Use ↑/↓ to preview files or review
+units and Enter to return to the diff. Each • count shows saved comments.
+In narrow terminals, Tab opens a jump list. In the diff, use ↑/↓ to read,
+←/→ to change files, and `s` to choose a
+scope or commit. Press `?` for shortcuts and `q` to quit. Press `r` to reload
+after edits. Binary files appear as summaries.
+
+Press `p` to choose credentials from Claude Code, Codex, or Grok on the
+remote machine, or supply your own provider key. Settings changes last
+for this run. Press `a` to send the diff to the selected provider for
+grouping. Switch between files and review units with `f` and `u`.
+
+Press Enter or `c` on the file header or line 1 for a whole-file suggestion.
+On other lines, the comment applies to that line. For a range, hold Shift and press ↑/↓
+or press `v` and move to the other end on the same side of the diff.
+Press Enter to comment on the range. Type your comment and press Enter to save.
+Use `m` to jump to a comment, then Enter to edit it. Press `d` or Delete
+on a comment or its code line, select the comment to delete, and press Enter
+to confirm. Comments and completed
+plans share the browser's local session store. Use one interface at a time.
+
+Press `e` to copy the coding-agent prompt to your clipboard. Over SSH, enable
+OSC 52 clipboard writes in your local terminal. Press `x` to save plain
+Markdown notes to `review.md` or enter another path.
+
 ## Usage
 
 The header shows the current branch and the base branch. A dropdown picks the diff:
@@ -60,16 +91,17 @@ Default scope: the first non-empty of branch, uncommitted, unstaged, then the ne
 
 The walkthrough starts one unit per file. **Structure With AI** on the Change summary card is the opt-in LLM call — it groups related files and adds context; it does not review for you. Line notes stay in the running session (no GitHub submit). **Generate Prompt** builds a coding-agent prompt from those notes and copies it — Guided Review does not send it anywhere.
 
-| Flag              | What                                    |
-| ----------------- | --------------------------------------- |
-| `--base <ref>`    | Base branch                             |
-| `--port <n>`      | Listen port (default `7182`)            |
-| `--no-open`       | Print the URL without opening a browser |
-| `--staged`        | Start on staged changes                 |
-| `--no-untracked`  | Skip untracked files                    |
-| `--provider <id>` | `anthropic` \| `openai` \| `grok`       |
-| `--model <id>`    | Provider model id                       |
-| `--agent <id>`    | `claude-code` \| `codex` \| `grok`      |
+| Flag               | What                                               |
+| ------------------ | -------------------------------------------------- |
+| `--base <ref>`     | Base branch                                        |
+| `--port <n>`       | Listen port (default `7182`)                       |
+| `-t`, `--terminal` | Review in an interactive terminal without a server |
+| `--no-open`        | Print the URL without opening a browser            |
+| `--staged`         | Start on staged changes                            |
+| `--no-untracked`   | Skip untracked files                               |
+| `--provider <id>`  | `anthropic` \| `openai` \| `grok`                  |
+| `--model <id>`     | Provider model id                                  |
+| `--agent <id>`     | `claude-code` \| `codex` \| `grok`                 |
 
 Full flag detail and keyboard shortcuts: [CLI](https://guidedreview.dev/docs/cli) · [Keyboard shortcuts](https://guidedreview.dev/docs/keyboard-shortcuts#local-review).
 

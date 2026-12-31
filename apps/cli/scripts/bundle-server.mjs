@@ -9,6 +9,7 @@ await build({
   outfile: path.join(root, "dist/bin.js"),
   bundle: true,
   platform: "node",
+  loader: { ".css": "text" },
   format: "esm",
   target: "node22",
   packages: "bundle",
